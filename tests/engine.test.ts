@@ -221,3 +221,53 @@ describe('SQLCipher Offline Adapter & Salted BSSID Hashing', () => {
     expect(summary.encryptedRecordsCount).toBe(2);
   });
 });
+
+describe('Ambient Cluster Co-Presence, Sensor Toggles & Session Reset', () => {
+  it('activates Tier 1 via ambient BLE cluster when Pact peer is absent', () => {
+    const engine = new EdgeHushEngine();
+    const res = engine.evaluate(
+      makeSnapshot({
+        blePactRssi: null,
+        ambientHumanDeviceCount: 3,
+        bleNoveltyRatio: 0.25,
+        stationaryDwellMins: 5,
+      })
+    );
+
+    expect(res.tier1.passed).toBe(true);
+    expect(res.tier1.coPresenceSource).toBe('AMBIENT_CLUSTER');
+  });
+
+  it('respects granular BLE, motion, and app-category sensor toggles', () => {
+    const engine = new EdgeHushEngine({ bleProximity: false });
+    const noBle = engine.evaluate(makeSnapshot());
+    expect(noBle.tier1.passed).toBe(false);
+
+    engine.setPermissions({
+      bleProximity: true,
+      motionCoregistration: false,
+      appCategoryTracking: false,
+    });
+    const noAppOrMotion = engine.evaluate(
+      makeSnapshot({ stationaryDwellMins: 0.2, microUnlocksPast10m: 1 })
+    );
+    expect(noAppOrMotion.tier1.passed).toBe(true);
+    expect(noAppOrMotion.explainability.tier2Drivers).not.toContain(
+      'Foreground infinite feed engagement'
+    );
+  });
+
+  it('clears ring buffer and session intervention cap on resetSession', () => {
+    const engine = new EdgeHushEngine();
+    const coldSnap = makeSnapshot({ dayIndex: 2 });
+
+    engine.evaluate(coldSnap);
+    engine.evaluate(coldSnap);
+    expect(engine.getSessionInterventionsCount()).toBe(2);
+    expect(engine.getRingBufferSize()).toBe(2);
+
+    engine.resetSession();
+    expect(engine.getSessionInterventionsCount()).toBe(0);
+    expect(engine.getRingBufferSize()).toBe(0);
+  });
+});
