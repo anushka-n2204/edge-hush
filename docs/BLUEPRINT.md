@@ -1,4 +1,4 @@
-# Presence-Pulse: Engineering Blueprint
+# Edge Hush: Engineering Blueprint
 
 **High-Precision Edge Intelligence for Phubbing Detection & Gentle Behavioral Realignment**
 
@@ -6,9 +6,9 @@
 
 ## 1. Executive Overview & Privacy-First Architecture
 
-Presence-Pulse addresses **phubbing** (phone-snubbing)—the habitual impulse to check a personal smartphone during co-located social engagement. Because social interaction occurs in intimate, high-trust environments, adoption hinges on absolute privacy, uncompromised battery longevity, and psychological safety.
+Edge Hush addresses **phubbing** (phone-snubbing)—the habitual impulse to check a personal smartphone during co-located social engagement. Because social interaction occurs in intimate, high-trust environments, adoption hinges on absolute privacy, uncompromised battery longevity, and psychological safety.
 
-Presence-Pulse rejects cloud-reliant telemetry. The system executes all context detection, behavioral scoring, and nudge arbitration strictly on-device.
+Edge Hush rejects cloud-reliant telemetry. The system executes all context detection, behavioral scoring, and nudge arbitration strictly on-device.
 
 ### 1.1 Core Architectural Tenets
 
@@ -50,7 +50,7 @@ Presence-Pulse rejects cloud-reliant telemetry. The system executes all context 
 
 ## 2. Two-Tier Hierarchical On-Device ML Pipeline
 
-To satisfy the dual constraints of instantaneous responsiveness (`< 5 ms` end-to-end inference) and ultra-low quiescent power draw, Presence-Pulse employs a two-tier execution cascade.
+To satisfy the dual constraints of instantaneous responsiveness (`< 5 ms` end-to-end inference) and ultra-low quiescent power draw, Edge Hush employs a two-tier execution cascade.
 
 ### 2.1 Tier 1: Deterministic Context Gate
 
@@ -92,7 +92,7 @@ Upon a Tier 1 positive evaluation, the feature extractor pulls raw deltas from t
 
 ### 2.4 Contextual Multi-Armed Bandit (LinUCB) for Nudge Selection
 
-Presence-Pulse applies **Disjoint LinUCB** over 4 intervention arms:
+Edge Hush applies **Disjoint LinUCB** over 4 intervention arms:
 
 - **Arm 0:** Silent Pass-Through (Do not intervene)
 - **Arm 1:** Subtle Haptic "Breath" Pulse (Dual soft vibration)

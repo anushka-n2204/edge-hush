@@ -1,9 +1,119 @@
 @import "tailwindcss";
 
+@theme {
+  /* Brand & Semantic Colors */
+  --color-twilight-slate: #0F172A;
+  --color-frosted-slate: #1E293B;
+  --color-warm-off-white: #FFFDF9;
+  --color-sage-emerald: #10B981;
+  --color-warm-amber: #F59E0B;
+  --color-soft-indigo: #6366F1;
+
+  --color-primary: #10B981;
+  --color-on-primary: #002113;
+  --color-primary-container: #D7F5E9;
+  --color-on-primary-container: #003824;
+
+  --color-secondary: #494BD6;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #E8E7FF;
+  --color-on-secondary-container: #1E1B4B;
+
+  --color-tertiary: #F59E0B;
+  --color-on-tertiary: #2A1700;
+  --color-tertiary-container: #FEF0D6;
+  --color-on-tertiary-container: #472A00;
+
+  --color-surface: #F8F0E2;
+  --color-surface-container-low: #EFE7D8;
+  --color-surface-container: #FFFDF9;
+  --color-surface-container-high: #E9E2D4;
+  --color-surface-bright: #FFFFFF;
+
+  --color-on-surface: #1E1B13;
+  --color-on-surface-variant: #575248;
+  --color-on-surface-bright: #1E1B13;
+  --color-outline: #969084;
+  --color-outline-variant: #DCD4C6;
+  --color-error: #DE3730;
+  --color-on-error: #070707;
+
+  /* Spacing Tokens */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 40px;
+  --spacing-page-margin: 20px;
+
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-headline: "Plus Jakarta Sans", sans-serif;
+  --font-title: "Plus Jakarta Sans", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-label: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Transition Durations & Timing */
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-breathing-wave: ease-in-out;
+}
+
 @property --value {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+@keyframes calmPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.65;
+  }
+}
+
+@keyframes breatheWave {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.9;
+  }
+}
+
+.presence-halo {
+  animation: calmPulse 4000ms ease-in-out infinite;
+}
+
+.breathing-wave {
+  animation: breatheWave 4000ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presence-halo,
+  .breathing-wave {
+    animation: none;
+  }
 }
 
 /* Native <dialog> modal scroll containment */
@@ -14,8 +124,8 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgb(15 23 42 / 0.45);
-  backdrop-filter: blur(4px);
+  background: rgb(30 27 19 / 0.45);
+  backdrop-filter: blur(6px);
 }
 
 /* Semantic <progress> ring styles */
@@ -26,10 +136,10 @@ dialog::backdrop {
 }
 
 progress.progress-ring {
-  --size: 148px;
+  --size: 224px;
   --thickness: 14px;
-  --track-color: #e2e8f0;
-  --fill-color: #4f46e5;
+  --track-color: #E9E2D4;
+  --fill-color: #10B981;
   --value: 0;
   width: var(--size);
   height: var(--size);
@@ -47,7 +157,7 @@ progress.progress-ring {
 
 @media (prefers-reduced-motion: no-preference) {
   progress.progress-ring {
-    transition: --value 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: --value 0.45s cubic-bezier(0.2, 0, 0, 1);
   }
 }
 
@@ -76,25 +186,13 @@ progress.progress-ring::-moz-progress-bar {
   background: none;
 }
 
-progress.progress-ring[data-complete="true"] {
-  --fill-color: #10b981;
-}
-
-.progress-ring-content {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-
 /* Native range slider focus visibility */
 input[type="range"].pulse-slider {
-  accent-color: #4f46e5;
+  accent-color: #10B981;
 }
 
 input[type="range"].pulse-slider:focus-visible {
-  outline: 2px solid #4f46e5;
+  outline: 2px solid #10B981;
   outline-offset: 4px;
   border-radius: 4px;
 }

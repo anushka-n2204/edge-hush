@@ -1,6 +1,6 @@
 # Engineering Review, Critique & Blueprint Expansion
 
-This document reviews the **Presence-Pulse Engineering Blueprint** and captures the exact architectural gaps we will fix as we build the codebase step by step.
+This document reviews the **Edge Hush Engineering Blueprint** and captures the exact architectural gaps we will fix as we build the codebase step by step.
 
 ---
 
@@ -16,7 +16,7 @@ This document reviews the **Presence-Pulse Engineering Blueprint** and captures 
 
 ### 1.3 Inconsistent Thresholds Across Sections 2.1, 7.1, and 7.2
 - **Problem in Blueprint:** Section 2.1 requires `RSSI > -82 dBm` and `>= 120s` dwell, whereas Section 7.2's React snippet omitted dwell time, used `> -80 dBm`, and switched to a `0–100` integer score (`>= 60`) instead of `0.68` probability.
-- **Planned Fix:** Drive both the engine and the React UI from a single authoritative `PresencePulseEngine` kernel.
+- **Planned Fix:** Drive both the engine and the React UI from a single authoritative `EdgeHushEngine` kernel.
 
 ### 1.4 Reward Sign Double-Negation Typo
 - **Problem in Blueprint (Section 2.4):** Formula subtracts `- w_3 * UserDismissDismissalPenalty`, while defining `UserDismissalPenalty` as `-1.2` (double-negative would add `+1.2`).
