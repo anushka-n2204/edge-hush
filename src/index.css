@@ -47,7 +47,7 @@
   --spacing-section: 40px;
   --spacing-page-margin: 20px;
 
-  /* Typography */
+  /* Typography Families */
   --font-display: "Plus Jakarta Sans", sans-serif;
   --font-headline: "Plus Jakarta Sans", sans-serif;
   --font-title: "Plus Jakarta Sans", sans-serif;
@@ -55,7 +55,65 @@
   --font-label: "Inter", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
-  /* Transition Durations & Timing */
+  /* Typography Scale */
+  --text-display-lg: 44px;
+  --text-display-lg--line-height: 50px;
+  --text-display-lg--letter-spacing: -0.75px;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 38px;
+  --text-display-lg-mobile--letter-spacing: -0.5px;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 34px;
+  --text-headline-lg--letter-spacing: -0.35px;
+  --text-headline-lg--font-weight: 600;
+
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-md: 17px;
+  --text-title-md--line-height: 23px;
+  --text-title-md--letter-spacing: -0.1px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 21px;
+  --text-body-md--font-weight: 400;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.2px;
+  --text-label-sm--font-weight: 500;
+
+  --text-mono-md: 13px;
+  --text-mono-md--line-height: 18px;
+  --text-mono-md--font-weight: 500;
+
+  --text-mono-sm: 11px;
+  --text-mono-sm--line-height: 15px;
+  --text-mono-sm--letter-spacing: 0.2px;
+  --text-mono-sm--font-weight: 500;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* Transition Timing */
   --ease-state-change: ease-out;
   --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
   --ease-breathing-wave: ease-in-out;
@@ -77,6 +135,10 @@
   white-space: nowrap;
   direction: ltr;
   vertical-align: middle;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 @keyframes calmPulse {
@@ -126,64 +188,6 @@ dialog::backdrop {
   overscroll-behavior: contain;
   background: rgb(30 27 19 / 0.45);
   backdrop-filter: blur(6px);
-}
-
-/* Semantic <progress> ring styles */
-.progress-ring-wrapper {
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-
-progress.progress-ring {
-  --size: 224px;
-  --thickness: 14px;
-  --track-color: #E9E2D4;
-  --fill-color: #10B981;
-  --value: 0;
-  width: var(--size);
-  height: var(--size);
-  appearance: none;
-  border-radius: 50%;
-  background: conic-gradient(
-    var(--fill-color) calc(var(--value) * 1%),
-    var(--track-color) 0
-  );
-  background-clip: border-area;
-  border: var(--thickness) solid transparent;
-  background-origin: border-box;
-  transition: --value 0s ease-in-out;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  progress.progress-ring {
-    transition: --value 0.45s cubic-bezier(0.2, 0, 0, 1);
-  }
-}
-
-@media (forced-colors: active) {
-  progress.progress-ring {
-    forced-color-adjust: none;
-    --fill-color: CanvasText;
-    --track-color: Canvas;
-  }
-}
-
-@supports not (background-clip: border-area) {
-  progress.progress-ring {
-    mask-image: radial-gradient(
-      transparent calc(50% - var(--thickness)),
-      black calc(50% - var(--thickness) + 0.5px)
-    );
-    border: 0;
-  }
-}
-
-progress.progress-ring::-webkit-progress-bar,
-progress.progress-ring::-webkit-progress-value,
-progress.progress-ring::-moz-progress-bar {
-  display: none;
-  background: none;
 }
 
 /* Native range slider focus visibility */
