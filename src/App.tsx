@@ -4,6 +4,7 @@ import { MindfulFrictionOverlay } from './components/MindfulFrictionOverlay';
 import { MorningReflectionView } from './components/MorningReflectionView';
 import { PresenceRingDashboard } from './components/PresenceRingDashboard';
 import { SharedPactsView } from './components/SharedPactsView';
+import { TelemetryLabDrawer } from './components/TelemetryLabDrawer';
 import { EdgeHushEngine } from './engine/EdgeHushEngine';
 import { SqlCipherOfflineSync } from './engine/offlineAdapter';
 import type { RawTelemetrySnapshot, SensorPermissions } from './engine/types';
@@ -45,6 +46,7 @@ export function App() {
   const [presentMinutes, setPresentMinutes] = useState(48);
   const [ringPercent, setRingPercent] = useState(72);
   const [frictionOpen, setFrictionOpen] = useState(false);
+  const [labOpen, setLabOpen] = useState(false);
   const [banditTick, setBanditTick] = useState(0);
   const [ledgerTick, setLedgerTick] = useState(0);
 
@@ -135,6 +137,7 @@ export function App() {
               }))
             }
             onOpenFrictionPrompt={() => setFrictionOpen(true)}
+            onOpenTelemetryLab={() => setLabOpen(true)}
           />
         )}
 
@@ -159,6 +162,25 @@ export function App() {
         onClose={() => setFrictionOpen(false)}
         onPocketNow={handlePocketNow}
         onOneMinuteGlance={handleOneMinuteGlance}
+      />
+
+      <TelemetryLabDrawer
+        open={labOpen}
+        telemetry={telemetry}
+        prediction={prediction}
+        keyringEpoch={morningSummary.keyringEpoch}
+        onClose={() => setLabOpen(false)}
+        onUpdateTelemetry={(patch) =>
+          setTelemetry((prev) => ({
+            ...prev,
+            ...patch,
+            timestampMs: Date.now(),
+          }))
+        }
+        onRotateKeyring={() => {
+          offlineSyncRef.current.rotateKeyrings();
+          setLedgerTick((t) => t + 1);
+        }}
       />
     </div>
   );

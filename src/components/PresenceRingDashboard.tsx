@@ -9,6 +9,7 @@ interface PresenceRingDashboardProps {
   onToggleWorkOverride: () => void;
   onToggleStepOutPass: () => void;
   onOpenFrictionPrompt: () => void;
+  onOpenTelemetryLab: () => void;
 }
 
 export function PresenceRingDashboard({
@@ -19,6 +20,7 @@ export function PresenceRingDashboard({
   onToggleWorkOverride,
   onToggleStepOutPass,
   onOpenFrictionPrompt,
+  onOpenTelemetryLab,
 }: PresenceRingDashboardProps) {
   const [stepOutSecondsLeft, setStepOutSecondsLeft] = useState(300);
 
@@ -60,6 +62,17 @@ export function PresenceRingDashboard({
             <span className="font-headline text-title-md text-on-surface tracking-tight">
               Edge Hush
             </span>
+            <button
+              type="button"
+              onClick={onOpenTelemetryLab}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface-variant hover:text-on-surface cursor-pointer"
+              title="Open Edge Telemetry Injection Lab"
+            >
+              <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                tune
+              </span>
+              <span>Lab</span>
+            </button>
           </div>
           <span
             role="status"
