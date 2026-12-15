@@ -15,7 +15,7 @@ Edge Hush rejects cloud-reliant telemetry. The system executes all context detec
 - **Zero-Knowledge Edge Intelligence:** Raw sensor telemetry (accelerometer, gyroscope, BLE packets, and audio energy metrics) never traverses a network interface. Telemetry remains ephemeral in a 30-second ring buffer in volatile memory (RAM).
 - **Local SQLCipher Storage:** Persistent user baselines, session summaries, and bandit weights are stored within an encrypted SQLite database using SQLCipher (AES-256-CBC). Decryption keys reside within the hardware-backed keystore (Android Keystore / iOS Secure Enclave).
 - **Zero-Content Inspection:** The engine never processes keystrokes, notification payloads, camera feeds, or recorded audio transcripts. Notification tracking monitors strictly metadata deltas (arrival timestamps and anonymous system category tags such as `CATEGORY_MESSAGE` or `CATEGORY_PROMO`).
-- **Modular Signal Adapters:** Sensor ingress is decoupled via pluggable interfaces (`ISignalSource` / `IOfflineSignalAdapter`), enabling system support for "Offline Days" and device-level hardware disparities without altering inference kernels.
+- **Modular Signal Adapters:** Sensor ingress is decoupled via pluggable interfaces (`IOfflineSignalAdapter`), enabling system support for "Offline Days" and device-level hardware disparities without altering inference kernels.
 
 ### 1.2 High-Level System Architecture
 
@@ -36,7 +36,7 @@ Edge Hush rejects cloud-reliant telemetry. The system executes all context detec
          ├────────────────────────────────────────┐                     │
          ▼                                        ▼                     ▼
 [ Model A: Phubbing Scorer (GBDT) ]    [ Model B: Trigger MLP ]    [ Idle Power Rail ]
-         │ (P_phub > Threshold)                   │ (Trigger Attribution)
+         │ (P_phub >= 0.68)                       │ (Trigger Attribution)
          └───────────────────┬────────────────────┘
                              ▼
          [ LinUCB Contextual Bandit Nudge Policy ]
@@ -54,11 +54,12 @@ To satisfy the dual constraints of instantaneous responsiveness (`< 5 ms` end-to
 
 ### 2.1 Tier 1: Deterministic Context Gate
 
-Tier 1 acts as a zero-cost heuristic gatekeeper. Complex feature extraction and model inference are suspended unless all three conditions are simultaneously verified:
+Tier 1 acts as a zero-cost heuristic gatekeeper. Complex feature extraction and model inference are suspended unless all four conditions are simultaneously verified:
 
 1. **Screen State:** Display power state is ON (`ACTION_SCREEN_ON` / `UIScreen.didConnectNotification`).
 2. **Hardware Co-Presence Clue:** Active connection to a known "Pact" peer via BLE RSSI (`> -82 dBm`), or ambient BLE scan detecting `>= 2` sustained human-worn devices within estimated social distance (`RSSI > -82 dBm`, moderate novelty ratio `0.1–0.4`).
 3. **Temporal Coherence:** Device has been stationary or semi-stationary for `>= 120 seconds` (`stationaryDwellMins >= 2.0`), preventing activation while walking solo or commuting.
+4. **No Active Suppression:** No Step-Out Pass, Work / On-Call Override, or Protected Calendar/Sleep Window is active.
 
 If any Tier 1 check evaluates to `false`, the system remains in Deep Sleep or Ambient Baseline mode and ML models are completely bypassed.
 
@@ -75,7 +76,7 @@ Upon a Tier 1 positive evaluation, the feature extractor pulls raw deltas from t
 - Angular velocity matching table-to-face glance (`table_glance_tilt_rate`)
 - Elapsed latency between prior notification and unlock (`notif_to_unlock_latency_ms`)
 - Silent burst flag (`silent_burst_flag`)
-- App classification bitmask (`COMMUNICATION` vs. `SOCIAL_FEED` vs. `UTILITY` vs. `OTHER`)
+- App classification flags (`SOCIAL_FEED`, `COMMUNICATION`, `UTILITY`)
 - Historical personalized Z-score deviation (`personalized_z_score`)
 - Ambient device density, screen-on duration, and motion variance features
 
@@ -84,8 +85,8 @@ Upon a Tier 1 positive evaluation, the feature extractor pulls raw deltas from t
 | Parameter | Model A: Phubbing Scorer | Model B: Trigger Classifier |
 |---|---|---|
 | **Model Type** | Gradient Boosted Decision Tree (LightGBM / XGBoost) | Compact Multi-Layer Perceptron (PyTorch C++ Core) |
-| **Artifact Footprint** | ~180 KB (Compiled C-array / flatbuffer) | ~95 KB (Quantized INT8 weights) |
-| **Inference Latency** | `< 1.2 ms` (Single thread ARM NEON) | `< 1.8 ms` (Single thread ARM NEON) |
+| **Target Artifact Footprint** | ~180 KB (Compiled C-array / flatbuffer) | ~95 KB (Quantized INT8 weights) |
+| **Target Inference Latency** | `< 1.2 ms` (Single thread ARM NEON) | `< 1.8 ms` (Single thread ARM NEON) |
 | **Input Vector** | 16-dimensional continuous/discrete numeric | 8-dimensional normalized input vector |
 | **Primary Target** | Binary: Phubbing occurrence probability (`P_phub`) | Multi-class: `NOTIFICATION`, `BOREDOM`, `HABIT`, `EXTERNAL_PANIC` |
 | **Loss Function** | Binary Logloss with custom focal loss weights | Categorical Cross-Entropy |
@@ -166,7 +167,7 @@ Target total daily battery consumption: `< 1.5%` on 3,000–4,500 mAh hardware.
 ## 5. Behavioral Psychology & Gentle Nudge Engine
 
 - **Haptic "Breath" Pulse:** 0–400 ms ramp-up (50 Hz $\to$ 120 Hz), 400–1200 ms exponential decay to 0 Hz.
-- **Mindful Friction Overlay:** Non-blocking modal offering `"1-Minute Glance"` (60s perimeter countdown ring) vs `"Pocket Now"` (`+1.0` reward).
+- **Mindful Friction Overlay:** Non-blocking modal offering `"1-Minute Glance"` (60s perimeter countdown ring) vs `"Pocket Now"` (`+1.5` combined lock + social gesture reward).
 - **Implementation Intentions:** If-Then pre-commitments bound to Pact sessions.
 - **Loss-Aversion-Free Presence Rings:** Strictly additive accumulation; phone pickups pause rather than break progress.
 
@@ -177,6 +178,21 @@ Target total daily battery consumption: `< 1.5%` on 3,000–4,500 mAh hardware.
 - **Pact Setup:** Ephemeral QR + ECDH 128-bit shared secret + rotating non-trackable BLE hashes.
 - **Mutual Ambient Mode:** Automatic specialized DND when `RSSI > -75 dBm` for `> 3 minutes`.
 - **Step-Out Pass:** 5-minute mutual pause to avoid guilt or false positives during urgent calls.
-- **Next-Morning Reflection Summaries (08:30 AM):** Co-present social minutes and mindful catches without shaming language.
+- **Next-Morning Reflection Summaries (08:30 AM):** Co-present social minutes, mindful catches, and External vs. Internal trigger breakdown without shaming language.
 - **Explainable Inspection Drawer:** Exposes Tier 1 trigger, Tier 2 behavioral drivers, primary trigger attribution, and model confidence.
-- **Granular Sensor Toggles & Work/On-Call Override:** Per-sensor opt-outs and 1/2/4/8-hour pipeline pause.
+- **Granular Sensor Toggles & Work/On-Call Override:** Per-sensor opt-outs and 1-tap override.
+
+---
+
+## 7. Reference Implementation Mapping
+
+| Blueprint Component | Implemented Module |
+|---|---|
+| Telemetry Contracts & Types | [`src/engine/types.ts`](../src/engine/types.ts) |
+| 30s RAM Ring Buffer & 16-Dim Feature Extractor | [`src/engine/featureExtractor.ts`](../src/engine/featureExtractor.ts) |
+| Disjoint LinUCB Solver & Reward Formulation | [`src/engine/linUcb.ts`](../src/engine/linUcb.ts) |
+| Adaptive BLE Duty-Cycle & `< 20%` Battery Supervisor | [`src/engine/batterySupervisor.ts`](../src/engine/batterySupervisor.ts) |
+| Salted BSSID Hashing & SQLCipher Offline Ledger | [`src/engine/offlineAdapter.ts`](../src/engine/offlineAdapter.ts) |
+| Tier 1/2 Cascade, Cold-Start Guard & Explainability | [`src/engine/EdgeHushEngine.ts`](../src/engine/EdgeHushEngine.ts) |
+| 4-Screen Mobile Frontend & Telemetry Injection Lab | [`src/components/`](../src/components) & [`src/App.tsx`](../src/App.tsx) |
+| Automated Unit Verification (Vitest) | [`tests/engine.test.ts`](../tests/engine.test.ts) |
